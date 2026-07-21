@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Touch Slider</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Segoe UI',sans-serif;background:#0f172a;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+        .slider-container{width:100%;max-width:600px;overflow:hidden;border-radius:16px;position:relative}
+        .slider{display:flex;transition:transform 0.3s ease;cursor:grab}
+        .slider:active{cursor:grabbing}
+        .slide{min-width:100%;height:300px;display:flex;align-items:center;justify-content:center;font-size:48px;color:#fff;font-weight:700;position:relative}
+        .slide-content{position:relative;z-index:1;text-align:center}
+        .slide h2{font-size:28px;margin-bottom:8px}
+        .slide p{opacity:0.7;font-size:16px}
+        .dots{display:flex;justify-content:center;gap:8px;margin-top:16px}
+        .dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.2);cursor:pointer;transition:all 0.3s}
+        .dot.active{background:#8b5cf6;transform:scale(1.2)}
+        .nav-btn{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,0.5);border:none;color:#fff;font-size:18px;cursor:pointer;z-index:10;transition:all 0.2s}
+        .nav-btn:hover{background:rgba(139,92,246,0.8)}
+        .nav-btn.prev{left:10px}
+        .nav-btn.next{right:10px}
+        .counter{position:absolute;bottom:16px;right:16px;background:rgba(0,0,0,0.5);padding:4px 10px;border-radius:12px;font-size:12px;color:#fff;z-index:10}
+    </style>
+</head>
+<body>
+    <div class="slider-container">
+        <div class="slider" id="slider">
+            <div class="slide" style="background:linear-gradient(135deg,#667eea,#764ba2)"><div class="slide-content"><h2>Slide 1</h2><p>Responsive touch slider</p></div></div>
+            <div class="slide" style="background:linear-gradient(135deg,#f093fb,#f5576c)"><div class="slide-content"><h2>Slide 2</h2><p>Dokunmatik destek</p></div></div>
+            <div class="slide" style="background:linear-gradient(135deg,#4facfe,#00f2fe)"><div class="slide-content"><h2>Slide 3</h2><p>Otomatik geçiş</p></div></div>
+            <div class="slide" style="background:linear-gradient(135deg,#43e97b,#38f9d7)"><div class="slide-content"><h2>Slide 4</h2><p>Animasyonlu</p></div></div>
+            <div class="slide" style="background:linear-gradient(135deg,#fa709a,#fee140)"><div class="slide-content"><h2>Slide 5</h2><p>Modern tasarım</p></div></div>
+        </div>
+        <button class="nav-btn prev" onclick="prevSlide()">‹</button>
+        <button class="nav-btn next" onclick="nextSlide()">›</button>
+        <div class="counter" id="counter">1 / 5</div>
+        <div class="dots" id="dots"></div>
+    </div>
+    <script>
+    const slider=document.getElementById('slider');
+    const slides=slider.children;
+    const totalSlides=slides.length;
+    let currentSlide=0;
+    let startX,startCurrentX,isDragging=false;
+
+    function createDots(){
+        const dots=document.getElementById('dots');
+        dots.innerHTML='';
+        for(let i=0;i<totalSlides;i++){
+            const dot=document.createElement('div');
+            dot.className='dot'+(i===0?' active':'');
+            dot.onclick=()=>goToSlide(i);
+            dots.appendChild(dot);
+        }
+    }
+
+    function updateSlider(){
+        slider.style.transform=`translateX(-${currentSlide*100}%)`;
+        document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===currentSlide));
+        document.getElementById('counter').textContent=`${currentSlide+1} / ${totalSlides}`;
+    }
+
+    function nextSlide(){currentSlide=(currentSlide+1)%totalSlides;updateSlider();}
+    function prevSlide(){currentSlide=(currentSlide-1+totalSlides)%totalSlides;updateSlider();}
+    function goToSlide(i){currentSlide=i;updateSlider();}
+
+    // Touch events
+    slider.addEventListener('touchstart',e=>{startX=e.touches[0].clientX;isDragging=true;});
+    slider.addEventListener('touchmove',e=>{if(!isDragging)return;e.preventDefault();});
+    slider.addEventListener('touchend',e=>{
+        if(!isDragging)return;
+        isDragging=false;
+        const diff=startX-e.changedTouches[0].clientX;
+        if(Math.abs(diff)>50){diff>0?nextSlide():prevSlide();}
+    });
+
+    // Mouse drag
+    slider.addEventListener('mousedown',e=>{startX=e.clientX;isDragging=true;slider.style.transition='none';});
+    slider.addEventListener('mousemove',e=>{if(!isDragging)return;const diff=e.clientX-startX;slider.style.transform=`translateX(-${currentSlide*100+diff/slider.offsetWidth*100}%)`;});
+    slider.addEventListener('mouseup',e=>{
+        if(!isDragging)return;
+        isDragging=false;
+        slider.style.transition='transform 0.3s ease';
+        const diff=startX-e.clientX;
+        if(Math.abs(diff)>50){diff>0?nextSlide():prevSlide();else updateSlider();}
+    });
+    slider.addEventListener('mouseleave',()=>{if(isDragging){isDragging=false;slider.style.transition='transform 0.3s ease';updateSlider();}});
+
+    // Auto play
+    setInterval(nextSlide,5000);
+
+    createDots();
+    </script>
+</body>
+</html>
